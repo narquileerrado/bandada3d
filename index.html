@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Bandada 3D // SISTEMA DE ENJAMBRE VOLUMÉTRICO v3.0</title>
+
+        <!-- SEO & SOCIAL PREVIEW -->
+        <meta
+            name="description"
+            content="Simulación de comportamiento emergente en 3D basada en el algoritmo Boids."
+        />
+        <meta property="og:title" content="BANDADA 3D // SISTEMA DE ENJAMBRE" />
+        <meta
+            property="og:description"
+            content="Exploración volumétrica de reglas sociales y emergencia grupal."
+        />
+        <link
+            rel="icon"
+            href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22 fill=%22%23c8ff00%22>🦅</text></svg>"
+        />
+
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&display=swap");
+
+            :root {
+                --bg: #0a0a08;
+                --panel: rgba(17, 17, 16, 0.85);
+                --border: #2a2a24;
+                --accent: #c8ff00;
+                --accent2: #ff4400;
+                --accent3: #00d4ff;
+                --dim: #444438;
+                --text: #e0e0cc;
+                --text-dim: #666658;
+                --panel-w: 280px;
+            }
+
+            *, *::before, *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            html, body {
+                width: 100%;
+                height: 100%;
+                background: var(--bg);
+                color: var(--text);
+                font-family: "Share Tech Mono", monospace;
+                overflow: hidden;
+            }
+
+            #app {
+                display: flex;
+                width: 100%;
+                height: 100%;
+            }
+
+            #canvas-container {
+                flex: 1;
+                position: relative;
+                overflow: hidden;
+            }
+
+            canvas {
+                display: block;
+                width: 100%;
+                height: 100%;
+            }
+
+            #panel {
+                width: var(--panel-w);
+                min-width: var(--panel-w);
+                background: var(--panel);
+                border-left: 2px solid var(--border);
+                display: flex;
+                flex-direction: column;
+                overflow-y: auto;
+                overflow-x: hidden;
+                scrollbar-width: thin;
+                scrollbar-color: var(--dim) transparent;
+                z-index: 20;
+                backdrop-filter: blur(10px);
+                transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            #app.collapsed #panel {
+                transform: translateX(var(--panel-w));
+                position: absolute;
+                right: 0;
+                height: 100%;
+            }
+
+            /* UI ELEMENTS */
+            #panel-toggle {
+                position: absolute;
+                right: 20px;
+                top: 20px;
+                width: 38px;
+                height: 38px;
+                background: var(--panel);
+                border: 1px solid var(--border);
+                color: var(--accent);
+                cursor: pointer;
+                z-index: 100;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 18px;
+                transition: all 0.2s;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+            }
+
+            #panel-header {
+                padding: 18px 16px 12px;
+                border-bottom: 2px solid var(--border);
+                background: rgba(17, 17, 16, 0.95);
+                position: sticky;
+                top: 0;
+                z-index: 10;
+            }
+
+            .sys-title {
+                font-family: "Bebas Neue", sans-serif;
+                font-size: 28px;
+                letter-spacing: 3px;
+                color: var(--accent);
+                line-height: 1;
+                text-shadow: 0 0 20px rgba(200, 255, 0, 0.4);
+            }
+            .sys-sub {
+                font-size: 9px;
+                color: var(--text-dim);
+                letter-spacing: 2px;
+                margin-top: 4px;
+            }
+
+            .section {
+                border-bottom: 1px solid var(--border);
+                padding: 14px 16px;
+            }
+            .section-label {
+                font-size: 9px;
+                letter-spacing: 3px;
+                color: var(--text-dim);
+                margin-bottom: 12px;
+                text-transform: uppercase;
+            }
+
+            .ctrl { margin-bottom: 14px; }
+            .ctrl-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                margin-bottom: 5px;
+            }
+            .ctrl-name { font-size: 10px; color: var(--text); letter-spacing: 1px; }
+            .ctrl-val { font-size: 11px; color: var(--accent); min-width: 36px; text-align: right; }
+
+            input[type="range"] {
+                -webkit-appearance: none;
+                width: 100%;
+                height: 2px;
+                background: var(--border);
+                outline: none;
+                cursor: pointer;
+            }
+            input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                width: 14px;
+                height: 14px;
+                background: var(--accent);
+                border: 2px solid var(--bg);
+                clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+                cursor: pointer;
+            }
+
+            .mode-row { display: flex; flex-wrap: wrap; gap: 6px; }
+            .mode-btn {
+                flex: 1;
+                padding: 7px 4px;
+                background: transparent;
+                border: 1px solid var(--border);
+                color: var(--text-dim);
+                font-family: "Share Tech Mono", monospace;
+                font-size: 9px;
+                cursor: pointer;
+                transition: all 0.15s;
+                text-align: center;
+                min-width: 60px;
+            }
+            .mode-btn.active {
+                border-color: var(--accent3);
+                color: var(--accent3);
+                background: rgba(0, 212, 255, 0.08);
+            }
+
+            .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+            .stat-box { background: rgba(0,0,0,0.3); border: 1px solid var(--border); padding: 8px; }
+            .stat-label { font-size: 8px; color: var(--text-dim); display: block; margin-bottom: 3px; }
+            .stat-value { font-size: 16px; font-family: "Bebas Neue", sans-serif; color: var(--accent); }
+
+            #hud-overlay {
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                border: 1px solid rgba(200, 255, 0, 0.1);
+                margin: 10px;
+                z-index: 5;
+            }
+
+            .corner {
+                position: absolute;
+                width: 20px;
+                height: 20px;
+                border: 1px solid var(--accent);
+                opacity: 0.3;
+            }
+            .tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+            .tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+            .bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+            .br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+
+            #loading {
+                position: fixed;
+                inset: 0;
+                background: var(--bg);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                z-index: 1000;
+                transition: opacity 0.5s;
+            }
+            .loader-bar {
+                width: 200px;
+                height: 2px;
+                background: var(--border);
+                margin-top: 20px;
+                position: relative;
+                overflow: hidden;
+            }
+            .loader-progress {
+                position: absolute;
+                height: 100%;
+                background: var(--accent);
+                width: 0%;
+                transition: width 0.3s;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="loading">
+            <div class="sys-title">INICIALIZANDO BANDADA 3D</div>
+            <div class="loader-bar"><div class="loader-progress" id="load-progress"></div></div>
+        </div>
+
+        <div id="app">
+            <div id="canvas-container">
+                <button id="panel-toggle">»</button>
+                <div id="hud-overlay">
+                    <div class="corner tl"></div>
+                    <div class="corner tr"></div>
+                    <div class="corner bl"></div>
+                    <div class="corner br"></div>
+                </div>
+            </div>
+
+            <div id="panel">
+                <div id="panel-header">
+                    <div class="sys-title">Bandada 3D</div>
+                    <div class="sys-sub">SISTEMA VOLUMÉTRICO v3.0</div>
+                </div>
+
+                <div class="section">
+                    <div class="section-label">// TELEMETRÍA</div>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <span class="stat-label">AGENTES</span>
+                            <span class="stat-value" id="st-count">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">FPS</span>
+                            <span class="stat-value" id="st-fps">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-label">// POBLACIÓN</div>
+                    <div class="ctrl">
+                        <div class="ctrl-row">
+                            <span class="ctrl-name">CANTIDAD</span>
+                            <span class="ctrl-val" id="v-count">500</span>
+                        </div>
+                        <input type="range" id="s-count" min="100" max="2000" value="500" step="100" />
+                    </div>
+                    <div class="ctrl">
+                        <div class="ctrl-row">
+                            <span class="ctrl-name">VELOCIDAD</span>
+                            <span class="ctrl-val" id="v-speed">2.0</span>
+                        </div>
+                        <input type="range" id="s-speed" min="0.5" max="5.0" value="2.0" step="0.1" />
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-label">// REGLAS BOID</div>
+                    <div class="ctrl">
+                        <div class="ctrl-row">
+                            <span class="ctrl-name">SEPARACIÓN</span>
+                            <span class="ctrl-val" id="v-sep">1.5</span>
+                        </div>
+                        <input type="range" id="s-sep" min="0" max="5" value="1.5" step="0.1" />
+                    </div>
+                    <div class="ctrl">
+                        <div class="ctrl-row">
+                            <span class="ctrl-name">ALINEACIÓN</span>
+                            <span class="ctrl-val" id="v-ali">1.0</span>
+                        </div>
+                        <input type="range" id="s-ali" min="0" max="5" value="1.0" step="0.1" />
+                    </div>
+                    <div class="ctrl">
+                        <div class="ctrl-row">
+                            <span class="ctrl-name">COHESIÓN</span>
+                            <span class="ctrl-val" id="v-coh">1.0</span>
+                        </div>
+                        <input type="range" id="s-coh" min="0" max="5" value="1.0" step="0.1" />
+                    </div>
+                    <div class="ctrl">
+                        <div class="ctrl-row">
+                            <span class="ctrl-name">RADIO VISIÓN</span>
+                            <span class="ctrl-val" id="v-rad">20</span>
+                        </div>
+                        <input type="range" id="s-rad" min="5" max="100" value="20" step="1" />
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-label">// ESPACIO</div>
+                    <div class="ctrl">
+                        <div class="ctrl-row">
+                            <span class="ctrl-name">TAMAÑO CUBO</span>
+                            <span class="ctrl-val" id="v-bound">100</span>
+                        </div>
+                        <input type="range" id="s-bound" min="50" max="300" value="100" step="10" />
+                    </div>
+                    <div class="mode-row">
+                        <button class="mode-btn" id="btn-reset">REINICIAR</button>
+                    </div>
+                </div>
+
+                <div class="section" style="border-bottom: none; opacity: 0.5; font-size: 8px;">
+                    * ARRASTRAR PARA ROTAR CÁMARA<br>
+                    * SCROLL PARA ZOOM
+                </div>
+            </div>
+        </div>
+
+        <!-- THREE.JS & ADDONS -->
+        <script type="importmap">
+            {
+                "imports": {
+                    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+                }
+            }
+        </script>
+
+        <script type="module">
+            import * as THREE from 'three';
+            import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+            // --- CONFIG & STATE ---
+            const cfg = {
+                count: 500,
+                speed: 2.0,
+                sep: 1.5,
+                ali: 1.0,
+                coh: 1.0,
+                rad: 20,
+                bound: 100,
+                paused: false
+            };
+
+            let boids = [];
+            const tempPos = new THREE.Vector3();
+            const tempVel = new THREE.Vector3();
+            const tempAcc = new THREE.Vector3();
+            const dummy = new THREE.Object3D();
+            const quaternion = new THREE.Quaternion();
+            const up = new THREE.Vector3(0, 1, 0);
+
+            // --- THREE.JS SETUP ---
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0a08);
+
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 2000);
+            camera.position.set(150, 150, 150);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            const controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+
+            // --- LIGHTING ---
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0xc8ff00, 2, 500);
+            pointLight.position.set(0, 200, 0);
+            scene.add(pointLight);
+
+            // --- BOUNDARY BOX ---
+            let boxHelper;
+            function updateBox() {
+                if (boxHelper) scene.remove(boxHelper);
+                const geometry = new THREE.BoxGeometry(cfg.bound * 2, cfg.bound * 2, cfg.bound * 2);
+                const edges = new THREE.EdgesGeometry(geometry);
+                boxHelper = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x2a2a24 }));
+                scene.add(boxHelper);
+            }
+            updateBox();
+
+            // --- BOIDS INSTANCING ---
+            let instancedMesh;
+            const boidGeo = new THREE.ConeGeometry(1, 4, 4);
+            boidGeo.rotateX(Math.PI / 2); // Align cone with forward vector
+            const boidMat = new THREE.MeshPhongMaterial({
+                color: 0xc8ff00,
+                emissive: 0xc8ff00,
+                emissiveIntensity: 0.5,
+                flatShading: true
+            });
+
+            function initBoids() {
+                if (instancedMesh) {
+                    scene.remove(instancedMesh);
+                    instancedMesh.geometry.dispose();
+                }
+
+                boids = [];
+                instancedMesh = new THREE.InstancedMesh(boidGeo, boidMat, cfg.count);
+                scene.add(instancedMesh);
+
+                for (let i = 0; i < cfg.count; i++) {
+                    const b = {
+                        pos: new THREE.Vector3(
+                            (Math.random() - 0.5) * cfg.bound * 1.8,
+                            (Math.random() - 0.5) * cfg.bound * 1.8,
+                            (Math.random() - 0.5) * cfg.bound * 1.8
+                        ),
+                        vel: new THREE.Vector3(
+                            Math.random() - 0.5,
+                            Math.random() - 0.5,
+                            Math.random() - 0.5
+                        ).normalize().multiplyScalar(cfg.speed),
+                        acc: new THREE.Vector3()
+                    };
+                    boids.push(b);
+                }
+            }
+            initBoids();
+
+            // --- SIMULATION LOGIC ---
+            function wrap(v) {
+                const b = cfg.bound;
+                if (v.x > b) v.x = -b; else if (v.x < -b) v.x = b;
+                if (v.y > b) v.y = -b; else if (v.y < -b) v.y = b;
+                if (v.z > b) v.z = -b; else if (v.z < -b) v.z = b;
+            }
+
+            function updateSimulation() {
+                const r2 = cfg.rad * cfg.rad;
+                const srad2 = (cfg.rad * 0.4) ** 2;
+
+                for (let i = 0; i < boids.length; i++) {
+                    const b = boids[i];
+                    let sep = new THREE.Vector3(), ali = new THREE.Vector3(), coh = new THREE.Vector3();
+                    let sCount = 0, aCount = 0, cCount = 0;
+
+                    for (let j = 0; j < boids.length; j++) {
+                        if (i === j) continue;
+                        const n = boids[j];
+                        const d2 = b.pos.distanceToSquared(n.pos);
+
+                        if (d2 < r2) {
+                            ali.add(n.vel);
+                            aCount++;
+                            coh.add(n.pos);
+                            cCount++;
+
+                            if (d2 < srad2 && d2 > 0) {
+                                tempPos.subVectors(b.pos, n.pos).normalize().divideScalar(Math.sqrt(d2));
+                                sep.add(tempPos);
+                                sCount++;
+                            }
+                        }
+                    }
+
+                    if (sCount > 0) {
+                        sep.divideScalar(sCount).normalize().multiplyScalar(cfg.speed).sub(b.vel).multiplyScalar(0.1 * cfg.sep);
+                        b.acc.add(sep);
+                    }
+                    if (aCount > 0) {
+                        ali.divideScalar(aCount).normalize().multiplyScalar(cfg.speed).sub(b.vel).multiplyScalar(0.05 * cfg.ali);
+                        b.acc.add(ali);
+                    }
+                    if (cCount > 0) {
+                        coh.divideScalar(cCount).sub(b.pos).normalize().multiplyScalar(cfg.speed).sub(b.vel).multiplyScalar(0.03 * cfg.coh);
+                        b.acc.add(coh);
+                    }
+
+                    // Avoid boundaries
+                    const margin = 10;
+                    const f = 0.2;
+                    if (b.pos.x < -cfg.bound + margin) b.acc.x += f;
+                    if (b.pos.x > cfg.bound - margin) b.acc.x -= f;
+                    if (b.pos.y < -cfg.bound + margin) b.acc.y += f;
+                    if (b.pos.y > cfg.bound - margin) b.acc.y -= f;
+                    if (b.pos.z < -cfg.bound + margin) b.acc.z += f;
+                    if (b.pos.z > cfg.bound - margin) b.acc.z -= f;
+                }
+
+                for (let i = 0; i < boids.length; i++) {
+                    const b = boids[i];
+                    b.vel.add(b.acc).clampLength(0, cfg.speed);
+                    b.pos.add(b.vel);
+                    b.acc.set(0, 0, 0);
+
+                    // Update instance matrix
+                    dummy.position.copy(b.pos);
+
+                    // Rotation towards velocity
+                    if (b.vel.lengthSq() > 0.01) {
+                        tempVel.copy(b.vel).normalize();
+                        quaternion.setFromUnitVectors(up, tempVel);
+                        dummy.quaternion.copy(quaternion);
+                    }
+
+                    dummy.updateMatrix();
+                    instancedMesh.setMatrixAt(i, dummy.matrix);
+                }
+                instancedMesh.instanceMatrix.needsUpdate = true;
+            }
+
+            // --- ANIMATION LOOP ---
+            let lastTime = 0;
+            let frames = 0;
+            const fpsEl = document.getElementById('st-fps');
+            const countEl = document.getElementById('st-count');
+
+            function animate(time) {
+                requestAnimationFrame(animate);
+
+                updateSimulation();
+                controls.update();
+                renderer.render(scene, camera);
+
+                // Stats
+                frames++;
+                if (time - lastTime >= 1000) {
+                    fpsEl.textContent = frames;
+                    countEl.textContent = cfg.count;
+                    frames = 0;
+                    lastTime = time;
+                }
+            }
+
+            // --- UI & BINDINGS ---
+            const panel = document.getElementById('app');
+            document.getElementById('panel-toggle').onclick = () => {
+                panel.classList.toggle('collapsed');
+                document.getElementById('panel-toggle').textContent = panel.classList.contains('collapsed') ? '«' : '»';
+            };
+
+            function bind(id, key, isFloat = true) {
+                const s = document.getElementById('s-' + id);
+                const v = document.getElementById('v-' + id);
+                s.oninput = () => {
+                    const val = isFloat ? parseFloat(s.value) : parseInt(s.value);
+                    cfg[key] = val;
+                    v.textContent = isFloat ? val.toFixed(1) : val;
+                    if (id === 'count') initBoids();
+                    if (id === 'bound') updateBox();
+                };
+            }
+
+            bind('count', 'count', false);
+            bind('speed', 'speed');
+            bind('sep', 'sep');
+            bind('ali', 'ali');
+            bind('coh', 'coh');
+            bind('rad', 'rad', false);
+            bind('bound', 'bound', false);
+
+            document.getElementById('btn-reset').onclick = () => initBoids();
+
+            window.onresize = () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            };
+
+            // Initial load
+            setTimeout(() => {
+                document.getElementById('loading').style.opacity = '0';
+                setTimeout(() => document.getElementById('loading').remove(), 500);
+                animate(0);
+            }, 1000);
+
+            // Simple progress bar mock
+            let prog = 0;
+            const pBar = document.getElementById('load-progress');
+            const i = setInterval(() => {
+                prog += 20;
+                pBar.style.width = prog + '%';
+                if (prog >= 100) clearInterval(i);
+            }, 150);
+
+        </script>
+    </body>
+</html>
