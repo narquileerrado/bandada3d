@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Bandada 3D // SISTEMA DE ENJAMBRE VOLUMÉTRICO v3.1</title>
+        <title>Bandada 3D // SISTEMA DE ENJAMBRE VOLUMÉTRICO v3.2</title>
 
         <!-- SEO & SOCIAL PREVIEW -->
         <meta
@@ -23,9 +23,9 @@
                 --bg: #0a0a08;
                 --panel: rgba(17, 17, 16, 0.85);
                 --border: #2a2a24;
-                --accent: #c8ff00;
+                --accent: #00d4ff;
                 --accent2: #ff4400;
-                --accent3: #00d4ff;
+                --accent3: #c8ff00;
                 --dim: #444438;
                 --text: #e0e0cc;
                 --text-dim: #666658;
@@ -123,7 +123,7 @@
                 letter-spacing: 3px;
                 color: var(--accent);
                 line-height: 1;
-                text-shadow: 0 0 20px rgba(200, 255, 0, 0.4);
+                text-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
             }
             .sys-sub {
                 font-size: 9px;
@@ -246,7 +246,7 @@
             .mode-btn.active {
                 border-color: var(--accent3);
                 color: var(--accent3);
-                background: rgba(0, 212, 255, 0.08);
+                background: rgba(200, 255, 0, 0.08);
             }
             .preset-btn {
                 border-color: var(--accent);
@@ -280,7 +280,7 @@
                 position: absolute;
                 inset: 0;
                 pointer-events: none;
-                border: 1px solid rgba(200, 255, 0, 0.1);
+                border: 1px solid rgba(0, 212, 255, 0.1);
                 margin: 10px;
                 z-index: 5;
             }
@@ -378,7 +378,7 @@
             <div id="panel">
                 <div id="panel-header">
                     <div class="sys-title">Bandada 3D</div>
-                    <div class="sys-sub">SISTEMA VOLUMÉTRICO v3.1</div>
+                    <div class="sys-sub">SISTEMA VOLUMÉTRICO v3.2</div>
                 </div>
 
                 <!-- TELEMETRIA -->
@@ -457,14 +457,14 @@
                     <div class="ctrl">
                         <div class="ctrl-row">
                             <span class="ctrl-name">VEL MÁXIMA</span
-                            ><span class="ctrl-val" id="v-speed">2.0</span>
+                            ><span class="ctrl-val" id="v-speed">2.5</span>
                         </div>
                         <input
                             type="range"
                             id="s-speed"
                             min="0.5"
                             max="6.0"
-                            value="2.0"
+                            value="2.5"
                             step="0.1"
                         />
                     </div>
@@ -518,14 +518,14 @@
                     <div class="ctrl">
                         <div class="ctrl-row">
                             <span class="ctrl-name">RADIO VISIÓN</span
-                            ><span class="ctrl-val" id="v-rad">25</span>
+                            ><span class="ctrl-val" id="v-rad">30</span>
                         </div>
                         <input
                             type="range"
                             id="s-rad"
                             min="5"
-                            max="100"
-                            value="25"
+                            max="120"
+                            value="30"
                             step="1"
                         />
                     </div>
@@ -551,14 +551,14 @@
                     <div class="ctrl">
                         <div class="ctrl-row">
                             <span class="ctrl-name">VEL PREDADOR</span
-                            ><span class="ctrl-val" id="v-pspeed">3.0</span>
+                            ><span class="ctrl-val" id="v-pspeed">3.5</span>
                         </div>
                         <input
                             type="range"
                             id="s-pspeed"
                             min="1"
                             max="8"
-                            value="3.0"
+                            value="3.5"
                             step="0.1"
                         />
                     </div>
@@ -619,15 +619,6 @@
 
                 <!-- VISUAL -->
                 <div class="section">
-                    <div class="section-label">// VISUAL</div>
-                    <div class="toggle-row">
-                        <span class="toggle-label">MOSTRAR ESTELAS</span>
-                        <label class="toggle"
-                            ><input type="checkbox" id="t-trail" checked />
-                            <div class="toggle-track"></div>
-                            <div class="toggle-thumb"></div
-                        ></label>
-                    </div>
                     <div class="mode-row">
                         <button class="mode-btn" id="btn-reset">
                             REINICIAR SIMULACIÓN
@@ -654,67 +645,69 @@
             let cfg = {
                 count: 500,
                 species: 1,
-                speed: 2.0,
+                speed: 2.5,
                 sep: 1.5,
                 ali: 1.0,
                 coh: 1.0,
-                rad: 25,
+                rad: 30,
                 pcount: 1,
-                pspeed: 3.0,
-                pfear: 40,
+                pspeed: 3.5,
+                pfear: 50,
                 bound: 100,
                 toroidal: false,
                 mouseMode: "none",
-                trail: true,
-                trailLen: 10,
             };
 
             const presets = {
                 storm: {
                     count: 800,
-                    speed: 4.0,
+                    speed: 4.5,
                     sep: 2.5,
                     ali: 2.0,
                     coh: 2.0,
-                    rad: 40,
+                    rad: 50,
                     pcount: 2,
                     species: 1,
                     toroidal: true,
                 },
                 lazy: {
                     count: 200,
-                    speed: 1.0,
+                    speed: 1.5,
                     sep: 1.0,
                     ali: 0.5,
                     coh: 0.8,
-                    rad: 20,
+                    rad: 25,
                     pcount: 0,
                     species: 2,
                     toroidal: false,
                 },
                 chaos: {
                     count: 600,
-                    speed: 3.5,
+                    speed: 4.0,
                     sep: 4.5,
                     ali: 0.2,
                     coh: 0.1,
-                    rad: 50,
+                    rad: 60,
                     pcount: 3,
                     species: 4,
                     toroidal: true,
                 },
                 swarm: {
                     count: 400,
-                    speed: 2.5,
+                    speed: 3.0,
                     sep: 1.5,
                     ali: 1.2,
                     coh: 1.5,
-                    rad: 30,
+                    rad: 40,
                     pcount: 1,
                     species: 1,
                     toroidal: false,
                 },
             };
+
+            // Palettes
+            const COOL_PALETTE = [0x00d4ff, 0x00ffcc, 0x9900ff, 0x0055ff];
+            const WARM_PALETTE = [0xff4400, 0xffcc00, 0xff0055, 0xffaa00];
 
             // --- THREE SETUP ---
             const container = document.getElementById("canvas-container");
@@ -748,7 +741,7 @@
 
             // --- LIGHTS ---
             scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-            const pLight = new THREE.PointLight(0xc8ff00, 2, 1000);
+            const pLight = new THREE.PointLight(0x00d4ff, 2, 1000);
             pLight.position.set(0, 300, 0);
             scene.add(pLight);
 
@@ -765,12 +758,11 @@
             const predGeo = new THREE.ConeGeometry(1.5, 5, 4);
             const obsGeo = new THREE.SphereGeometry(8, 16, 16);
             const obsMat = new THREE.MeshPhongMaterial({
-                color: 0x202018,
+                color: 0x1a1a24,
                 transparent: true,
                 opacity: 0.8,
             });
 
-            const speciesColors = [0xc8ff00, 0xff4400, 0x00d4ff, 0xff00ff];
             const upVec = new THREE.Vector3(0, 1, 0);
             const dummy = new THREE.Object3D();
 
@@ -784,32 +776,47 @@
                     new THREE.MeshPhongMaterial({ flatShading: true }),
                     cfg.count,
                 );
+
+                // Especies: Escalas de 0.7 a 1.3
+                const speciesScales = [0.7, 1.0, 1.3, 0.85];
+
                 for (let i = 0; i < cfg.count; i++) {
                     const s = i % cfg.species;
+                    const scale = speciesScales[s];
+                    // Reacción inversa al tamaño
+                    const reaction = 1.0 / scale;
+
                     boids.push({
                         pos: new THREE.Vector3()
                             .randomDirection()
                             .multiplyScalar(Math.random() * cfg.bound),
                         vel: new THREE.Vector3()
                             .randomDirection()
-                            .multiplyScalar(cfg.speed),
+                            .multiplyScalar(
+                                cfg.speed * (0.8 + Math.random() * 0.4),
+                            ),
                         acc: new THREE.Vector3(),
                         species: s,
+                        scale: scale,
+                        reaction: reaction,
+                        maxSpeed: cfg.speed * reaction * 0.8,
                     });
-                    boidMesh.setColorAt(i, new THREE.Color(speciesColors[s]));
+                    boidMesh.setColorAt(
+                        i,
+                        new THREE.Color(COOL_PALETTE[s % COOL_PALETTE.length]),
+                    );
                 }
                 scene.add(boidMesh);
 
                 predators = [];
                 predMesh = new THREE.InstancedMesh(
                     predGeo,
-                    new THREE.MeshPhongMaterial({
-                        color: 0xff4400,
-                        flatShading: true,
-                    }),
+                    new THREE.MeshPhongMaterial({ flatShading: true }),
                     cfg.pcount,
                 );
                 for (let i = 0; i < cfg.pcount; i++) {
+                    const scale = 0.8 + Math.random() * 0.7; // Depredadores variados
+                    const reaction = 1.0 / scale;
                     predators.push({
                         pos: new THREE.Vector3()
                             .randomDirection()
@@ -817,7 +824,14 @@
                         vel: new THREE.Vector3()
                             .randomDirection()
                             .multiplyScalar(cfg.pspeed),
+                        scale: scale,
+                        reaction: reaction,
+                        maxSpeed: cfg.pspeed * reaction * 0.9,
                     });
+                    predMesh.setColorAt(
+                        i,
+                        new THREE.Color(WARM_PALETTE[i % WARM_PALETTE.length]),
+                    );
                 }
                 if (cfg.pcount > 0) scene.add(predMesh);
             }
@@ -834,18 +848,17 @@
                             cfg.bound * 2,
                         ),
                     ),
-                    new THREE.LineBasicMaterial({ color: 0x2a2a24 }),
+                    new THREE.LineBasicMaterial({ color: 0x1a1a24 }),
                 );
                 scene.add(boxHelper);
             }
 
             // --- SIMULATION ---
             const temp = new THREE.Vector3();
-            const temp2 = new THREE.Vector3();
 
             function runSim() {
                 const r2 = cfg.rad * cfg.rad;
-                const srad2 = (cfg.rad * 0.4) ** 2;
+                const srad2 = (cfg.rad * 0.5) ** 2;
 
                 boids.forEach((b, i) => {
                     let sep = new THREE.Vector3(),
@@ -865,7 +878,7 @@
                                 coh.add(n.pos);
                                 cCount++;
                             }
-                            if (d2 < srad2 && d2 > 0) {
+                            if (d2 < srad2 * b.scale * n.scale && d2 > 0) {
                                 temp.subVectors(b.pos, n.pos)
                                     .normalize()
                                     .divideScalar(Math.sqrt(d2));
@@ -877,23 +890,25 @@
                         }
                     });
 
+                    // Reactividad aplicada a las fuerzas
+                    const react = b.reaction;
                     if (sCount > 0)
                         b.acc.add(
                             sep
                                 .divideScalar(sCount)
                                 .normalize()
-                                .multiplyScalar(cfg.speed)
+                                .multiplyScalar(b.maxSpeed)
                                 .sub(b.vel)
-                                .multiplyScalar(0.1 * cfg.sep),
+                                .multiplyScalar(0.12 * cfg.sep * react),
                         );
                     if (aCount > 0)
                         b.acc.add(
                             ali
                                 .divideScalar(aCount)
                                 .normalize()
-                                .multiplyScalar(cfg.speed)
+                                .multiplyScalar(b.maxSpeed)
                                 .sub(b.vel)
-                                .multiplyScalar(0.05 * cfg.ali),
+                                .multiplyScalar(0.06 * cfg.ali * react),
                         );
                     if (cCount > 0)
                         b.acc.add(
@@ -901,21 +916,23 @@
                                 .divideScalar(cCount)
                                 .sub(b.pos)
                                 .normalize()
-                                .multiplyScalar(cfg.speed)
+                                .multiplyScalar(b.maxSpeed)
                                 .sub(b.vel)
-                                .multiplyScalar(0.03 * cfg.coh),
+                                .multiplyScalar(0.04 * cfg.coh * react),
                         );
 
                     // Predators
                     predators.forEach((p) => {
                         const d2 = b.pos.distanceToSquared(p.pos);
-                        if (d2 < cfg.pfear * cfg.pfear) {
+                        const fearRad = cfg.pfear * p.scale;
+                        if (d2 < fearRad * fearRad) {
                             temp.subVectors(b.pos, p.pos)
                                 .normalize()
                                 .multiplyScalar(
-                                    cfg.speed *
-                                        1.5 *
-                                        (1 - Math.sqrt(d2) / cfg.pfear),
+                                    b.maxSpeed *
+                                        1.8 *
+                                        react *
+                                        (1 - Math.sqrt(d2) / fearRad),
                                 );
                             b.acc.add(temp);
                         }
@@ -929,7 +946,10 @@
                             temp.subVectors(b.pos, o.position)
                                 .normalize()
                                 .multiplyScalar(
-                                    cfg.speed * 2 * (1 - Math.sqrt(d2) / r),
+                                    b.maxSpeed *
+                                        2 *
+                                        react *
+                                        (1 - Math.sqrt(d2) / r),
                                 );
                             b.acc.add(temp);
                         }
@@ -947,6 +967,7 @@
                                 .normalize()
                                 .multiplyScalar(
                                     0.15 *
+                                        react *
                                         (1 - Math.sqrt(d2) / 100) *
                                         (cfg.mouseMode === "attract" ? 1 : -1),
                                 );
@@ -956,7 +977,7 @@
 
                     if (!cfg.toroidal) {
                         const m = cfg.bound - 10,
-                            f = 0.3;
+                            f = 0.3 * react;
                         if (b.pos.x < -m) b.acc.x += f;
                         if (b.pos.x > m) b.acc.x -= f;
                         if (b.pos.y < -m) b.acc.y += f;
@@ -967,7 +988,7 @@
                 });
 
                 boids.forEach((b, i) => {
-                    b.vel.add(b.acc).clampLength(0, cfg.speed);
+                    b.vel.add(b.acc).clampLength(0, b.maxSpeed);
                     b.pos.add(b.vel);
                     b.acc.set(0, 0, 0);
 
@@ -982,6 +1003,7 @@
                     }
 
                     dummy.position.copy(b.pos);
+                    dummy.scale.setScalar(b.scale);
                     if (b.vel.lengthSq() > 0.001) {
                         temp.copy(b.vel).normalize();
                         dummy.quaternion.setFromUnitVectors(upVec, temp);
@@ -1004,12 +1026,12 @@
                     if (nearB) {
                         temp.subVectors(nearB.pos, p.pos)
                             .normalize()
-                            .multiplyScalar(cfg.pspeed)
+                            .multiplyScalar(p.maxSpeed)
                             .sub(p.vel)
-                            .multiplyScalar(0.05);
+                            .multiplyScalar(0.06 * p.reaction);
                         p.vel.add(temp);
                     }
-                    p.vel.clampLength(0, cfg.pspeed);
+                    p.vel.clampLength(0, p.maxSpeed);
                     p.pos.add(p.vel);
 
                     if (cfg.toroidal) {
@@ -1028,6 +1050,7 @@
                     }
 
                     dummy.position.copy(p.pos);
+                    dummy.scale.setScalar(p.scale);
                     if (p.vel.lengthSq() > 0.001) {
                         temp.copy(p.vel).normalize();
                         dummy.quaternion.setFromUnitVectors(upVec, temp);
