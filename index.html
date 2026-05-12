@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Bandada 3D // SISTEMA DE ENJAMBRE VOLUMÉTRICO v3.0</title>
+        <title>Bandada 3D // SISTEMA DE ENJAMBRE VOLUMÉTRICO v3.1</title>
 
         <!-- SEO & SOCIAL PREVIEW -->
         <meta
@@ -11,10 +11,6 @@
             content="Simulación de comportamiento emergente en 3D basada en el algoritmo Boids."
         />
         <meta property="og:title" content="BANDADA 3D // SISTEMA DE ENJAMBRE" />
-        <meta
-            property="og:description"
-            content="Exploración volumétrica de reglas sociales y emergencia grupal."
-        />
         <link
             rel="icon"
             href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22 fill=%22%23c8ff00%22>🦅</text></svg>"
@@ -36,13 +32,15 @@
                 --panel-w: 280px;
             }
 
-            *, *::before, *::after {
+            *,
+            *::before,
+            *::after {
                 box-sizing: border-box;
                 margin: 0;
                 padding: 0;
             }
-
-            html, body {
+            html,
+            body {
                 width: 100%;
                 height: 100%;
                 background: var(--bg);
@@ -55,6 +53,10 @@
                 display: flex;
                 width: 100%;
                 height: 100%;
+                transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            #app.collapsed {
+                transform: translateX(var(--panel-w));
             }
 
             #canvas-container {
@@ -62,11 +64,11 @@
                 position: relative;
                 overflow: hidden;
             }
-
             canvas {
                 display: block;
                 width: 100%;
                 height: 100%;
+                cursor: crosshair;
             }
 
             #panel {
@@ -82,17 +84,8 @@
                 scrollbar-color: var(--dim) transparent;
                 z-index: 20;
                 backdrop-filter: blur(10px);
-                transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             }
 
-            #app.collapsed #panel {
-                transform: translateX(var(--panel-w));
-                position: absolute;
-                right: 0;
-                height: 100%;
-            }
-
-            /* UI ELEMENTS */
             #panel-toggle {
                 position: absolute;
                 right: 20px;
@@ -111,16 +104,19 @@
                 transition: all 0.2s;
                 box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
             }
+            #panel-toggle:hover {
+                background: var(--border);
+                color: #fff;
+            }
 
             #panel-header {
                 padding: 18px 16px 12px;
                 border-bottom: 2px solid var(--border);
-                background: rgba(17, 17, 16, 0.95);
                 position: sticky;
                 top: 0;
+                background: rgba(17, 17, 16, 0.95);
                 z-index: 10;
             }
-
             .sys-title {
                 font-family: "Bebas Neue", sans-serif;
                 font-size: 28px;
@@ -148,15 +144,26 @@
                 text-transform: uppercase;
             }
 
-            .ctrl { margin-bottom: 14px; }
+            .ctrl {
+                margin-bottom: 14px;
+            }
             .ctrl-row {
                 display: flex;
                 justify-content: space-between;
                 align-items: baseline;
                 margin-bottom: 5px;
             }
-            .ctrl-name { font-size: 10px; color: var(--text); letter-spacing: 1px; }
-            .ctrl-val { font-size: 11px; color: var(--accent); min-width: 36px; text-align: right; }
+            .ctrl-name {
+                font-size: 10px;
+                color: var(--text);
+                letter-spacing: 1px;
+            }
+            .ctrl-val {
+                font-size: 11px;
+                color: var(--accent);
+                min-width: 36px;
+                text-align: right;
+            }
 
             input[type="range"] {
                 -webkit-appearance: none;
@@ -176,7 +183,53 @@
                 cursor: pointer;
             }
 
-            .mode-row { display: flex; flex-wrap: wrap; gap: 6px; }
+            .toggle-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 10px;
+            }
+            .toggle-label {
+                font-size: 10px;
+                color: var(--text);
+            }
+            .toggle {
+                position: relative;
+                width: 36px;
+                height: 18px;
+                cursor: pointer;
+            }
+            .toggle input {
+                display: none;
+            }
+            .toggle-track {
+                position: absolute;
+                inset: 0;
+                background: var(--border);
+                border: 1px solid var(--dim);
+                transition: background 0.2s;
+            }
+            .toggle input:checked ~ .toggle-track {
+                background: var(--accent);
+            }
+            .toggle-thumb {
+                position: absolute;
+                top: 3px;
+                left: 3px;
+                width: 10px;
+                height: 10px;
+                background: var(--bg);
+                transition: transform 0.2s;
+            }
+            .toggle input:checked ~ .toggle-thumb {
+                transform: translateX(18px);
+            }
+
+            .mode-row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
             .mode-btn {
                 flex: 1;
                 padding: 7px 4px;
@@ -195,11 +248,33 @@
                 color: var(--accent3);
                 background: rgba(0, 212, 255, 0.08);
             }
+            .preset-btn {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
 
-            .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-            .stat-box { background: rgba(0,0,0,0.3); border: 1px solid var(--border); padding: 8px; }
-            .stat-label { font-size: 8px; color: var(--text-dim); display: block; margin-bottom: 3px; }
-            .stat-value { font-size: 16px; font-family: "Bebas Neue", sans-serif; color: var(--accent); }
+            .stats-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .stat-box {
+                background: rgba(0, 0, 0, 0.3);
+                border: 1px solid var(--border);
+                padding: 8px;
+            }
+            .stat-label {
+                font-size: 8px;
+                color: var(--text-dim);
+                display: block;
+                margin-bottom: 3px;
+            }
+            .stat-value {
+                font-size: 16px;
+                font-family: "Bebas Neue", sans-serif;
+                color: var(--accent);
+                line-height: 1;
+            }
 
             #hud-overlay {
                 position: absolute;
@@ -209,7 +284,6 @@
                 margin: 10px;
                 z-index: 5;
             }
-
             .corner {
                 position: absolute;
                 width: 20px;
@@ -217,11 +291,42 @@
                 border: 1px solid var(--accent);
                 opacity: 0.3;
             }
-            .tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
-            .tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
-            .bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
-            .br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+            .tl {
+                top: 0;
+                left: 0;
+                border-right: 0;
+                border-bottom: 0;
+            }
+            .tr {
+                top: 0;
+                right: 0;
+                border-left: 0;
+                border-bottom: 0;
+            }
+            .bl {
+                bottom: 0;
+                left: 0;
+                border-right: 0;
+                border-top: 0;
+            }
+            .br {
+                bottom: 0;
+                right: 0;
+                border-left: 0;
+                border-top: 0;
+            }
 
+            #mouse-hud {
+                position: absolute;
+                top: 20px;
+                left: 20px;
+                font-size: 9px;
+                color: var(--accent3);
+                letter-spacing: 2px;
+                opacity: 0;
+                transition: opacity 0.3s;
+                z-index: 6;
+            }
             #loading {
                 position: fixed;
                 inset: 0;
@@ -253,12 +358,15 @@
     <body>
         <div id="loading">
             <div class="sys-title">INICIALIZANDO BANDADA 3D</div>
-            <div class="loader-bar"><div class="loader-progress" id="load-progress"></div></div>
+            <div class="loader-bar">
+                <div class="loader-progress" id="load-progress"></div>
+            </div>
         </div>
 
         <div id="app">
             <div id="canvas-container">
                 <button id="panel-toggle">»</button>
+                <div id="mouse-hud">[ MOUSE ACTIVE ]</div>
                 <div id="hud-overlay">
                     <div class="corner tl"></div>
                     <div class="corner tr"></div>
@@ -270,95 +378,265 @@
             <div id="panel">
                 <div id="panel-header">
                     <div class="sys-title">Bandada 3D</div>
-                    <div class="sys-sub">SISTEMA VOLUMÉTRICO v3.0</div>
+                    <div class="sys-sub">SISTEMA VOLUMÉTRICO v3.1</div>
                 </div>
 
+                <!-- TELEMETRIA -->
                 <div class="section">
                     <div class="section-label">// TELEMETRÍA</div>
                     <div class="stats-grid">
                         <div class="stat-box">
-                            <span class="stat-label">AGENTES</span>
-                            <span class="stat-value" id="st-count">0</span>
+                            <span class="stat-label">AGENTES</span
+                            ><span class="stat-value" id="st-count">0</span>
                         </div>
                         <div class="stat-box">
-                            <span class="stat-label">FPS</span>
-                            <span class="stat-value" id="st-fps">0</span>
+                            <span class="stat-label">FPS</span
+                            ><span class="stat-value" id="st-fps">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">VEL MEDIA</span
+                            ><span class="stat-value" id="st-vel">0.0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">OBSTÁCULOS</span
+                            ><span class="stat-value" id="st-obs">0</span>
                         </div>
                     </div>
                 </div>
 
+                <!-- PRESETS -->
+                <div class="section">
+                    <div class="section-label">// PRESETS DE SISTEMA</div>
+                    <div class="mode-row">
+                        <button class="mode-btn preset-btn" data-preset="storm">
+                            TORMENTA
+                        </button>
+                        <button class="mode-btn preset-btn" data-preset="lazy">
+                            PEREZOSO
+                        </button>
+                        <button class="mode-btn preset-btn" data-preset="chaos">
+                            CAOS
+                        </button>
+                        <button class="mode-btn preset-btn" data-preset="swarm">
+                            ENJAMBRE
+                        </button>
+                    </div>
+                </div>
+
+                <!-- POBLACION -->
                 <div class="section">
                     <div class="section-label">// POBLACIÓN</div>
                     <div class="ctrl">
                         <div class="ctrl-row">
-                            <span class="ctrl-name">CANTIDAD</span>
-                            <span class="ctrl-val" id="v-count">500</span>
+                            <span class="ctrl-name">CANTIDAD</span
+                            ><span class="ctrl-val" id="v-count">500</span>
                         </div>
-                        <input type="range" id="s-count" min="100" max="2000" value="500" step="100" />
+                        <input
+                            type="range"
+                            id="s-count"
+                            min="50"
+                            max="1500"
+                            value="500"
+                            step="50"
+                        />
                     </div>
                     <div class="ctrl">
                         <div class="ctrl-row">
-                            <span class="ctrl-name">VELOCIDAD</span>
-                            <span class="ctrl-val" id="v-speed">2.0</span>
+                            <span class="ctrl-name">ESPECIES</span
+                            ><span class="ctrl-val" id="v-species">1</span>
                         </div>
-                        <input type="range" id="s-speed" min="0.5" max="5.0" value="2.0" step="0.1" />
+                        <input
+                            type="range"
+                            id="s-species"
+                            min="1"
+                            max="4"
+                            value="1"
+                            step="1"
+                        />
+                    </div>
+                    <div class="ctrl">
+                        <div class="ctrl-row">
+                            <span class="ctrl-name">VEL MÁXIMA</span
+                            ><span class="ctrl-val" id="v-speed">2.0</span>
+                        </div>
+                        <input
+                            type="range"
+                            id="s-speed"
+                            min="0.5"
+                            max="6.0"
+                            value="2.0"
+                            step="0.1"
+                        />
                     </div>
                 </div>
 
+                <!-- REGLAS -->
                 <div class="section">
                     <div class="section-label">// REGLAS BOID</div>
                     <div class="ctrl">
                         <div class="ctrl-row">
-                            <span class="ctrl-name">SEPARACIÓN</span>
-                            <span class="ctrl-val" id="v-sep">1.5</span>
+                            <span class="ctrl-name">SEPARACIÓN</span
+                            ><span class="ctrl-val" id="v-sep">1.5</span>
                         </div>
-                        <input type="range" id="s-sep" min="0" max="5" value="1.5" step="0.1" />
+                        <input
+                            type="range"
+                            id="s-sep"
+                            min="0"
+                            max="5"
+                            value="1.5"
+                            step="0.1"
+                        />
                     </div>
                     <div class="ctrl">
                         <div class="ctrl-row">
-                            <span class="ctrl-name">ALINEACIÓN</span>
-                            <span class="ctrl-val" id="v-ali">1.0</span>
+                            <span class="ctrl-name">ALINEACIÓN</span
+                            ><span class="ctrl-val" id="v-ali">1.0</span>
                         </div>
-                        <input type="range" id="s-ali" min="0" max="5" value="1.0" step="0.1" />
+                        <input
+                            type="range"
+                            id="s-ali"
+                            min="0"
+                            max="5"
+                            value="1.0"
+                            step="0.1"
+                        />
                     </div>
                     <div class="ctrl">
                         <div class="ctrl-row">
-                            <span class="ctrl-name">COHESIÓN</span>
-                            <span class="ctrl-val" id="v-coh">1.0</span>
+                            <span class="ctrl-name">COHESIÓN</span
+                            ><span class="ctrl-val" id="v-coh">1.0</span>
                         </div>
-                        <input type="range" id="s-coh" min="0" max="5" value="1.0" step="0.1" />
+                        <input
+                            type="range"
+                            id="s-coh"
+                            min="0"
+                            max="5"
+                            value="1.0"
+                            step="0.1"
+                        />
                     </div>
                     <div class="ctrl">
                         <div class="ctrl-row">
-                            <span class="ctrl-name">RADIO VISIÓN</span>
-                            <span class="ctrl-val" id="v-rad">20</span>
+                            <span class="ctrl-name">RADIO VISIÓN</span
+                            ><span class="ctrl-val" id="v-rad">25</span>
                         </div>
-                        <input type="range" id="s-rad" min="5" max="100" value="20" step="1" />
+                        <input
+                            type="range"
+                            id="s-rad"
+                            min="5"
+                            max="100"
+                            value="25"
+                            step="1"
+                        />
                     </div>
                 </div>
 
+                <!-- DEPREDADORES -->
+                <div class="section">
+                    <div class="section-label">// PREDADORES</div>
+                    <div class="ctrl">
+                        <div class="ctrl-row">
+                            <span class="ctrl-name">CANTIDAD</span
+                            ><span class="ctrl-val" id="v-pcount">1</span>
+                        </div>
+                        <input
+                            type="range"
+                            id="s-pcount"
+                            min="0"
+                            max="5"
+                            value="1"
+                            step="1"
+                        />
+                    </div>
+                    <div class="ctrl">
+                        <div class="ctrl-row">
+                            <span class="ctrl-name">VEL PREDADOR</span
+                            ><span class="ctrl-val" id="v-pspeed">3.0</span>
+                        </div>
+                        <input
+                            type="range"
+                            id="s-pspeed"
+                            min="1"
+                            max="8"
+                            value="3.0"
+                            step="0.1"
+                        />
+                    </div>
+                </div>
+
+                <!-- MOUSE -->
+                <div class="section">
+                    <div class="section-label">// INTERACCIÓN MOUSE</div>
+                    <div class="mode-row">
+                        <button class="mode-btn active" data-mode="none">
+                            NADA
+                        </button>
+                        <button class="mode-btn" data-mode="attract">
+                            ATRAER
+                        </button>
+                        <button class="mode-btn" data-mode="repel">
+                            REPEL.
+                        </button>
+                        <button class="mode-btn" data-mode="obstacle">
+                            OBSTÁC.
+                        </button>
+                    </div>
+                    <button
+                        id="btn-clear-obs"
+                        class="mode-btn"
+                        style="width: 100%; margin-top: 8px"
+                    >
+                        LIMPIAR OBSTÁCULOS
+                    </button>
+                </div>
+
+                <!-- ESPACIO -->
                 <div class="section">
                     <div class="section-label">// ESPACIO</div>
                     <div class="ctrl">
                         <div class="ctrl-row">
-                            <span class="ctrl-name">TAMAÑO CUBO</span>
-                            <span class="ctrl-val" id="v-bound">100</span>
+                            <span class="ctrl-name">TAMAÑO CUBO</span
+                            ><span class="ctrl-val" id="v-bound">100</span>
                         </div>
-                        <input type="range" id="s-bound" min="50" max="300" value="100" step="10" />
+                        <input
+                            type="range"
+                            id="s-bound"
+                            min="50"
+                            max="300"
+                            value="100"
+                            step="10"
+                        />
                     </div>
-                    <div class="mode-row">
-                        <button class="mode-btn" id="btn-reset">REINICIAR</button>
+                    <div class="toggle-row">
+                        <span class="toggle-label">ESPACIO TOROIDAL</span>
+                        <label class="toggle"
+                            ><input type="checkbox" id="t-toroidal" />
+                            <div class="toggle-track"></div>
+                            <div class="toggle-thumb"></div
+                        ></label>
                     </div>
                 </div>
 
-                <div class="section" style="border-bottom: none; opacity: 0.5; font-size: 8px;">
-                    * ARRASTRAR PARA ROTAR CÁMARA<br>
-                    * SCROLL PARA ZOOM
+                <!-- VISUAL -->
+                <div class="section">
+                    <div class="section-label">// VISUAL</div>
+                    <div class="toggle-row">
+                        <span class="toggle-label">MOSTRAR ESTELAS</span>
+                        <label class="toggle"
+                            ><input type="checkbox" id="t-trail" checked />
+                            <div class="toggle-track"></div>
+                            <div class="toggle-thumb"></div
+                        ></label>
+                    </div>
+                    <div class="mode-row">
+                        <button class="mode-btn" id="btn-reset">
+                            REINICIAR SIMULACIÓN
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- THREE.JS & ADDONS -->
         <script type="importmap">
             {
                 "imports": {
@@ -369,36 +647,87 @@
         </script>
 
         <script type="module">
-            import * as THREE from 'three';
-            import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+            import * as THREE from "three";
+            import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-            // --- CONFIG & STATE ---
-            const cfg = {
+            // --- CONFIG ---
+            let cfg = {
                 count: 500,
+                species: 1,
                 speed: 2.0,
                 sep: 1.5,
                 ali: 1.0,
                 coh: 1.0,
-                rad: 20,
+                rad: 25,
+                pcount: 1,
+                pspeed: 3.0,
+                pfear: 40,
                 bound: 100,
-                paused: false
+                toroidal: false,
+                mouseMode: "none",
+                trail: true,
+                trailLen: 10,
             };
 
-            let boids = [];
-            const tempPos = new THREE.Vector3();
-            const tempVel = new THREE.Vector3();
-            const tempAcc = new THREE.Vector3();
-            const dummy = new THREE.Object3D();
-            const quaternion = new THREE.Quaternion();
-            const up = new THREE.Vector3(0, 1, 0);
+            const presets = {
+                storm: {
+                    count: 800,
+                    speed: 4.0,
+                    sep: 2.5,
+                    ali: 2.0,
+                    coh: 2.0,
+                    rad: 40,
+                    pcount: 2,
+                    species: 1,
+                    toroidal: true,
+                },
+                lazy: {
+                    count: 200,
+                    speed: 1.0,
+                    sep: 1.0,
+                    ali: 0.5,
+                    coh: 0.8,
+                    rad: 20,
+                    pcount: 0,
+                    species: 2,
+                    toroidal: false,
+                },
+                chaos: {
+                    count: 600,
+                    speed: 3.5,
+                    sep: 4.5,
+                    ali: 0.2,
+                    coh: 0.1,
+                    rad: 50,
+                    pcount: 3,
+                    species: 4,
+                    toroidal: true,
+                },
+                swarm: {
+                    count: 400,
+                    speed: 2.5,
+                    sep: 1.5,
+                    ali: 1.2,
+                    coh: 1.5,
+                    rad: 30,
+                    pcount: 1,
+                    species: 1,
+                    toroidal: false,
+                },
+            };
 
-            // --- THREE.JS SETUP ---
-            const container = document.getElementById('canvas-container');
+            // --- THREE SETUP ---
+            const container = document.getElementById("canvas-container");
             const scene = new THREE.Scene();
             scene.background = new THREE.Color(0x0a0a08);
 
-            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 2000);
-            camera.position.set(150, 150, 150);
+            const camera = new THREE.PerspectiveCamera(
+                75,
+                container.clientWidth / container.clientHeight,
+                0.1,
+                3000,
+            );
+            camera.position.set(180, 180, 180);
 
             const renderer = new THREE.WebGLRenderer({ antialias: true });
             renderer.setSize(container.clientWidth, container.clientHeight);
@@ -407,199 +736,457 @@
 
             const controls = new OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
-            controls.dampingFactor = 0.05;
 
-            // --- LIGHTING ---
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-            scene.add(ambientLight);
-            const pointLight = new THREE.PointLight(0xc8ff00, 2, 500);
-            pointLight.position.set(0, 200, 0);
-            scene.add(pointLight);
+            const raycaster = new THREE.Raycaster();
+            const mousePos = new THREE.Vector2();
+            const interactionPlane = new THREE.Plane(
+                new THREE.Vector3(0, 0, 1),
+                0,
+            );
+            const mouseWorldPos = new THREE.Vector3();
+            let mouseInside = false;
 
-            // --- BOUNDARY BOX ---
+            // --- LIGHTS ---
+            scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+            const pLight = new THREE.PointLight(0xc8ff00, 2, 1000);
+            pLight.position.set(0, 300, 0);
+            scene.add(pLight);
+
+            // --- ENTITIES ---
+            let boids = [],
+                predators = [],
+                obstacles = [];
+            let boidMesh,
+                predMesh,
+                obsGroup = new THREE.Group();
+            scene.add(obsGroup);
+
+            const boidGeo = new THREE.ConeGeometry(0.8, 3, 4);
+            const predGeo = new THREE.ConeGeometry(1.5, 5, 4);
+            const obsGeo = new THREE.SphereGeometry(8, 16, 16);
+            const obsMat = new THREE.MeshPhongMaterial({
+                color: 0x202018,
+                transparent: true,
+                opacity: 0.8,
+            });
+
+            const speciesColors = [0xc8ff00, 0xff4400, 0x00d4ff, 0xff00ff];
+            const upVec = new THREE.Vector3(0, 1, 0);
+            const dummy = new THREE.Object3D();
+
+            function initSim() {
+                if (boidMesh) scene.remove(boidMesh);
+                if (predMesh) scene.remove(predMesh);
+
+                boids = [];
+                boidMesh = new THREE.InstancedMesh(
+                    boidGeo,
+                    new THREE.MeshPhongMaterial({ flatShading: true }),
+                    cfg.count,
+                );
+                for (let i = 0; i < cfg.count; i++) {
+                    const s = i % cfg.species;
+                    boids.push({
+                        pos: new THREE.Vector3()
+                            .randomDirection()
+                            .multiplyScalar(Math.random() * cfg.bound),
+                        vel: new THREE.Vector3()
+                            .randomDirection()
+                            .multiplyScalar(cfg.speed),
+                        acc: new THREE.Vector3(),
+                        species: s,
+                    });
+                    boidMesh.setColorAt(i, new THREE.Color(speciesColors[s]));
+                }
+                scene.add(boidMesh);
+
+                predators = [];
+                predMesh = new THREE.InstancedMesh(
+                    predGeo,
+                    new THREE.MeshPhongMaterial({
+                        color: 0xff4400,
+                        flatShading: true,
+                    }),
+                    cfg.pcount,
+                );
+                for (let i = 0; i < cfg.pcount; i++) {
+                    predators.push({
+                        pos: new THREE.Vector3()
+                            .randomDirection()
+                            .multiplyScalar(Math.random() * cfg.bound),
+                        vel: new THREE.Vector3()
+                            .randomDirection()
+                            .multiplyScalar(cfg.pspeed),
+                    });
+                }
+                if (cfg.pcount > 0) scene.add(predMesh);
+            }
+
+            // --- BOUNDARY ---
             let boxHelper;
             function updateBox() {
                 if (boxHelper) scene.remove(boxHelper);
-                const geometry = new THREE.BoxGeometry(cfg.bound * 2, cfg.bound * 2, cfg.bound * 2);
-                const edges = new THREE.EdgesGeometry(geometry);
-                boxHelper = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x2a2a24 }));
+                boxHelper = new THREE.LineSegments(
+                    new THREE.EdgesGeometry(
+                        new THREE.BoxGeometry(
+                            cfg.bound * 2,
+                            cfg.bound * 2,
+                            cfg.bound * 2,
+                        ),
+                    ),
+                    new THREE.LineBasicMaterial({ color: 0x2a2a24 }),
+                );
                 scene.add(boxHelper);
             }
-            updateBox();
 
-            // --- BOIDS INSTANCING ---
-            let instancedMesh;
-            const boidGeo = new THREE.ConeGeometry(1, 4, 4);
-            boidGeo.rotateX(Math.PI / 2); // Align cone with forward vector
-            const boidMat = new THREE.MeshPhongMaterial({
-                color: 0xc8ff00,
-                emissive: 0xc8ff00,
-                emissiveIntensity: 0.5,
-                flatShading: true
-            });
+            // --- SIMULATION ---
+            const temp = new THREE.Vector3();
+            const temp2 = new THREE.Vector3();
 
-            function initBoids() {
-                if (instancedMesh) {
-                    scene.remove(instancedMesh);
-                    instancedMesh.geometry.dispose();
-                }
-
-                boids = [];
-                instancedMesh = new THREE.InstancedMesh(boidGeo, boidMat, cfg.count);
-                scene.add(instancedMesh);
-
-                for (let i = 0; i < cfg.count; i++) {
-                    const b = {
-                        pos: new THREE.Vector3(
-                            (Math.random() - 0.5) * cfg.bound * 1.8,
-                            (Math.random() - 0.5) * cfg.bound * 1.8,
-                            (Math.random() - 0.5) * cfg.bound * 1.8
-                        ),
-                        vel: new THREE.Vector3(
-                            Math.random() - 0.5,
-                            Math.random() - 0.5,
-                            Math.random() - 0.5
-                        ).normalize().multiplyScalar(cfg.speed),
-                        acc: new THREE.Vector3()
-                    };
-                    boids.push(b);
-                }
-            }
-            initBoids();
-
-            // --- SIMULATION LOGIC ---
-            function wrap(v) {
-                const b = cfg.bound;
-                if (v.x > b) v.x = -b; else if (v.x < -b) v.x = b;
-                if (v.y > b) v.y = -b; else if (v.y < -b) v.y = b;
-                if (v.z > b) v.z = -b; else if (v.z < -b) v.z = b;
-            }
-
-            function updateSimulation() {
+            function runSim() {
                 const r2 = cfg.rad * cfg.rad;
                 const srad2 = (cfg.rad * 0.4) ** 2;
 
-                for (let i = 0; i < boids.length; i++) {
-                    const b = boids[i];
-                    let sep = new THREE.Vector3(), ali = new THREE.Vector3(), coh = new THREE.Vector3();
-                    let sCount = 0, aCount = 0, cCount = 0;
+                boids.forEach((b, i) => {
+                    let sep = new THREE.Vector3(),
+                        ali = new THREE.Vector3(),
+                        coh = new THREE.Vector3();
+                    let sCount = 0,
+                        aCount = 0,
+                        cCount = 0;
 
-                    for (let j = 0; j < boids.length; j++) {
-                        if (i === j) continue;
-                        const n = boids[j];
+                    boids.forEach((n, j) => {
+                        if (i === j) return;
                         const d2 = b.pos.distanceToSquared(n.pos);
-
                         if (d2 < r2) {
-                            ali.add(n.vel);
-                            aCount++;
-                            coh.add(n.pos);
-                            cCount++;
-
+                            if (n.species === b.species) {
+                                ali.add(n.vel);
+                                aCount++;
+                                coh.add(n.pos);
+                                cCount++;
+                            }
                             if (d2 < srad2 && d2 > 0) {
-                                tempPos.subVectors(b.pos, n.pos).normalize().divideScalar(Math.sqrt(d2));
-                                sep.add(tempPos);
+                                temp.subVectors(b.pos, n.pos)
+                                    .normalize()
+                                    .divideScalar(Math.sqrt(d2));
+                                if (n.species !== b.species)
+                                    temp.multiplyScalar(1.5);
+                                sep.add(temp);
                                 sCount++;
                             }
                         }
+                    });
+
+                    if (sCount > 0)
+                        b.acc.add(
+                            sep
+                                .divideScalar(sCount)
+                                .normalize()
+                                .multiplyScalar(cfg.speed)
+                                .sub(b.vel)
+                                .multiplyScalar(0.1 * cfg.sep),
+                        );
+                    if (aCount > 0)
+                        b.acc.add(
+                            ali
+                                .divideScalar(aCount)
+                                .normalize()
+                                .multiplyScalar(cfg.speed)
+                                .sub(b.vel)
+                                .multiplyScalar(0.05 * cfg.ali),
+                        );
+                    if (cCount > 0)
+                        b.acc.add(
+                            coh
+                                .divideScalar(cCount)
+                                .sub(b.pos)
+                                .normalize()
+                                .multiplyScalar(cfg.speed)
+                                .sub(b.vel)
+                                .multiplyScalar(0.03 * cfg.coh),
+                        );
+
+                    // Predators
+                    predators.forEach((p) => {
+                        const d2 = b.pos.distanceToSquared(p.pos);
+                        if (d2 < cfg.pfear * cfg.pfear) {
+                            temp.subVectors(b.pos, p.pos)
+                                .normalize()
+                                .multiplyScalar(
+                                    cfg.speed *
+                                        1.5 *
+                                        (1 - Math.sqrt(d2) / cfg.pfear),
+                                );
+                            b.acc.add(temp);
+                        }
+                    });
+
+                    // Obstacles
+                    obstacles.forEach((o) => {
+                        const d2 = b.pos.distanceToSquared(o.position);
+                        const r = 15 + cfg.rad * 0.5;
+                        if (d2 < r * r) {
+                            temp.subVectors(b.pos, o.position)
+                                .normalize()
+                                .multiplyScalar(
+                                    cfg.speed * 2 * (1 - Math.sqrt(d2) / r),
+                                );
+                            b.acc.add(temp);
+                        }
+                    });
+
+                    // Mouse
+                    if (
+                        mouseInside &&
+                        (cfg.mouseMode === "attract" ||
+                            cfg.mouseMode === "repel")
+                    ) {
+                        const d2 = b.pos.distanceToSquared(mouseWorldPos);
+                        if (d2 < 10000) {
+                            temp.subVectors(mouseWorldPos, b.pos)
+                                .normalize()
+                                .multiplyScalar(
+                                    0.15 *
+                                        (1 - Math.sqrt(d2) / 100) *
+                                        (cfg.mouseMode === "attract" ? 1 : -1),
+                                );
+                            b.acc.add(temp);
+                        }
                     }
 
-                    if (sCount > 0) {
-                        sep.divideScalar(sCount).normalize().multiplyScalar(cfg.speed).sub(b.vel).multiplyScalar(0.1 * cfg.sep);
-                        b.acc.add(sep);
+                    if (!cfg.toroidal) {
+                        const m = cfg.bound - 10,
+                            f = 0.3;
+                        if (b.pos.x < -m) b.acc.x += f;
+                        if (b.pos.x > m) b.acc.x -= f;
+                        if (b.pos.y < -m) b.acc.y += f;
+                        if (b.pos.y > m) b.acc.y -= f;
+                        if (b.pos.z < -m) b.acc.z += f;
+                        if (b.pos.z > m) b.acc.z -= f;
                     }
-                    if (aCount > 0) {
-                        ali.divideScalar(aCount).normalize().multiplyScalar(cfg.speed).sub(b.vel).multiplyScalar(0.05 * cfg.ali);
-                        b.acc.add(ali);
-                    }
-                    if (cCount > 0) {
-                        coh.divideScalar(cCount).sub(b.pos).normalize().multiplyScalar(cfg.speed).sub(b.vel).multiplyScalar(0.03 * cfg.coh);
-                        b.acc.add(coh);
-                    }
+                });
 
-                    // Avoid boundaries
-                    const margin = 10;
-                    const f = 0.2;
-                    if (b.pos.x < -cfg.bound + margin) b.acc.x += f;
-                    if (b.pos.x > cfg.bound - margin) b.acc.x -= f;
-                    if (b.pos.y < -cfg.bound + margin) b.acc.y += f;
-                    if (b.pos.y > cfg.bound - margin) b.acc.y -= f;
-                    if (b.pos.z < -cfg.bound + margin) b.acc.z += f;
-                    if (b.pos.z > cfg.bound - margin) b.acc.z -= f;
-                }
-
-                for (let i = 0; i < boids.length; i++) {
-                    const b = boids[i];
+                boids.forEach((b, i) => {
                     b.vel.add(b.acc).clampLength(0, cfg.speed);
                     b.pos.add(b.vel);
                     b.acc.set(0, 0, 0);
 
-                    // Update instance matrix
-                    dummy.position.copy(b.pos);
-
-                    // Rotation towards velocity
-                    if (b.vel.lengthSq() > 0.01) {
-                        tempVel.copy(b.vel).normalize();
-                        quaternion.setFromUnitVectors(up, tempVel);
-                        dummy.quaternion.copy(quaternion);
+                    if (cfg.toroidal) {
+                        const bb = cfg.bound;
+                        if (b.pos.x > bb) b.pos.x = -bb;
+                        else if (b.pos.x < -bb) b.pos.x = bb;
+                        if (b.pos.y > bb) b.pos.y = -bb;
+                        else if (b.pos.y < -bb) b.pos.y = bb;
+                        if (b.pos.z > bb) b.pos.z = -bb;
+                        else if (b.pos.z < -bb) b.pos.z = bb;
                     }
 
+                    dummy.position.copy(b.pos);
+                    if (b.vel.lengthSq() > 0.001) {
+                        temp.copy(b.vel).normalize();
+                        dummy.quaternion.setFromUnitVectors(upVec, temp);
+                    }
                     dummy.updateMatrix();
-                    instancedMesh.setMatrixAt(i, dummy.matrix);
-                }
-                instancedMesh.instanceMatrix.needsUpdate = true;
+                    boidMesh.setMatrixAt(i, dummy.matrix);
+                });
+                boidMesh.instanceMatrix.needsUpdate = true;
+
+                predators.forEach((p, i) => {
+                    let nearD2 = Infinity,
+                        nearB = null;
+                    boids.forEach((b) => {
+                        const d2 = p.pos.distanceToSquared(b.pos);
+                        if (d2 < nearD2) {
+                            nearD2 = d2;
+                            nearB = b;
+                        }
+                    });
+                    if (nearB) {
+                        temp.subVectors(nearB.pos, p.pos)
+                            .normalize()
+                            .multiplyScalar(cfg.pspeed)
+                            .sub(p.vel)
+                            .multiplyScalar(0.05);
+                        p.vel.add(temp);
+                    }
+                    p.vel.clampLength(0, cfg.pspeed);
+                    p.pos.add(p.vel);
+
+                    if (cfg.toroidal) {
+                        const bb = cfg.bound;
+                        if (p.pos.x > bb) p.pos.x = -bb;
+                        else if (p.pos.x < -bb) p.pos.x = bb;
+                        if (p.pos.y > bb) p.pos.y = -bb;
+                        else if (p.pos.y < -bb) p.pos.y = bb;
+                        if (p.pos.z > bb) p.pos.z = -bb;
+                        else if (p.pos.z < -bb) p.pos.z = bb;
+                    } else {
+                        const bb = cfg.bound - 5;
+                        if (p.pos.x < -bb || p.pos.x > bb) p.vel.x *= -1;
+                        if (p.pos.y < -bb || p.pos.y > bb) p.vel.y *= -1;
+                        if (p.pos.z < -bb || p.pos.z > bb) p.vel.z *= -1;
+                    }
+
+                    dummy.position.copy(p.pos);
+                    if (p.vel.lengthSq() > 0.001) {
+                        temp.copy(p.vel).normalize();
+                        dummy.quaternion.setFromUnitVectors(upVec, temp);
+                    }
+                    dummy.updateMatrix();
+                    predMesh.setMatrixAt(i, dummy.matrix);
+                });
+                if (cfg.pcount > 0) predMesh.instanceMatrix.needsUpdate = true;
             }
 
-            // --- ANIMATION LOOP ---
-            let lastTime = 0;
-            let frames = 0;
-            const fpsEl = document.getElementById('st-fps');
-            const countEl = document.getElementById('st-count');
-
-            function animate(time) {
+            // --- LOOP ---
+            let lastT = 0,
+                frames = 0;
+            function animate(t) {
                 requestAnimationFrame(animate);
-
-                updateSimulation();
+                runSim();
                 controls.update();
                 renderer.render(scene, camera);
 
-                // Stats
                 frames++;
-                if (time - lastTime >= 1000) {
-                    fpsEl.textContent = frames;
-                    countEl.textContent = cfg.count;
+                if (t - lastT >= 1000) {
+                    document.getElementById("st-fps").textContent = frames;
+                    document.getElementById("st-count").textContent =
+                        boids.length;
+                    document.getElementById("st-obs").textContent =
+                        obstacles.length;
+                    let v = 0;
+                    boids.forEach((b) => (v += b.vel.length()));
+                    document.getElementById("st-vel").textContent = (
+                        v / (boids.length || 1)
+                    ).toFixed(1);
                     frames = 0;
-                    lastTime = time;
+                    lastT = t;
                 }
             }
 
-            // --- UI & BINDINGS ---
-            const panel = document.getElementById('app');
-            document.getElementById('panel-toggle').onclick = () => {
-                panel.classList.toggle('collapsed');
-                document.getElementById('panel-toggle').textContent = panel.classList.contains('collapsed') ? '«' : '»';
-            };
+            // --- INTERACTION ---
+            container.addEventListener("mousemove", (e) => {
+                const r = container.getBoundingClientRect();
+                mousePos.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+                mousePos.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+                mouseInside = true;
+                raycaster.setFromCamera(mousePos, camera);
+                interactionPlane.normal.copy(camera.position).normalize();
+                raycaster.ray.intersectPlane(interactionPlane, mouseWorldPos);
+                document.getElementById("mouse-hud").style.opacity =
+                    cfg.mouseMode !== "none" ? 1 : 0;
+            });
+            container.addEventListener(
+                "mouseleave",
+                () => (mouseInside = false),
+            );
+            container.addEventListener("mousedown", () => {
+                if (cfg.mouseMode === "obstacle" && mouseInside) {
+                    const o = new THREE.Mesh(obsGeo, obsMat);
+                    o.position.copy(mouseWorldPos);
+                    obstacles.push(o);
+                    obsGroup.add(o);
+                }
+            });
 
+            // --- UI BINDINGS ---
             function bind(id, key, isFloat = true) {
-                const s = document.getElementById('s-' + id);
-                const v = document.getElementById('v-' + id);
+                const s = document.getElementById("s-" + id),
+                    v = document.getElementById("v-" + id);
                 s.oninput = () => {
-                    const val = isFloat ? parseFloat(s.value) : parseInt(s.value);
+                    const val = isFloat
+                        ? parseFloat(s.value)
+                        : parseInt(s.value);
                     cfg[key] = val;
                     v.textContent = isFloat ? val.toFixed(1) : val;
-                    if (id === 'count') initBoids();
-                    if (id === 'bound') updateBox();
+                    if (["count", "species", "pcount"].includes(id)) initSim();
+                    if (id === "bound") updateBox();
                 };
             }
+            [
+                "count",
+                "species",
+                "speed",
+                "sep",
+                "ali",
+                "coh",
+                "rad",
+                "pcount",
+                "pspeed",
+                "bound",
+            ].forEach((k) =>
+                bind(
+                    k,
+                    k,
+                    !["count", "species", "rad", "pcount", "bound"].includes(k),
+                ),
+            );
 
-            bind('count', 'count', false);
-            bind('speed', 'speed');
-            bind('sep', 'sep');
-            bind('ali', 'ali');
-            bind('coh', 'coh');
-            bind('rad', 'rad', false);
-            bind('bound', 'bound', false);
-
-            document.getElementById('btn-reset').onclick = () => initBoids();
+            document.getElementById("t-toroidal").onchange = (e) =>
+                (cfg.toroidal = e.target.checked);
+            document.getElementById("btn-reset").onclick = () => {
+                initSim();
+                obstacles = [];
+                while (obsGroup.children.length)
+                    obsGroup.remove(obsGroup.children[0]);
+            };
+            document.getElementById("btn-clear-obs").onclick = () => {
+                obstacles = [];
+                while (obsGroup.children.length)
+                    obsGroup.remove(obsGroup.children[0]);
+            };
+            document.querySelectorAll(".preset-btn").forEach(
+                (b) =>
+                    (b.onclick = () => {
+                        Object.assign(cfg, presets[b.dataset.preset]);
+                        [
+                            "count",
+                            "species",
+                            "speed",
+                            "sep",
+                            "ali",
+                            "coh",
+                            "rad",
+                            "pcount",
+                            "pspeed",
+                            "bound",
+                        ].forEach((k) => {
+                            const s = document.getElementById("s-" + k),
+                                v = document.getElementById("v-" + k);
+                            s.value = cfg[k];
+                            v.textContent =
+                                k === "speed" ||
+                                k === "sep" ||
+                                k === "ali" ||
+                                k === "coh" ||
+                                k === "pspeed"
+                                    ? cfg[k].toFixed(1)
+                                    : cfg[k];
+                        });
+                        document.getElementById("t-toroidal").checked =
+                            cfg.toroidal;
+                        initSim();
+                        updateBox();
+                    }),
+            );
+            document.querySelectorAll("[data-mode]").forEach(
+                (b) =>
+                    (b.onclick = () => {
+                        document
+                            .querySelectorAll("[data-mode]")
+                            .forEach((x) => x.classList.remove("active"));
+                        b.classList.add("active");
+                        cfg.mouseMode = b.dataset.mode;
+                    }),
+            );
+            document.getElementById("panel-toggle").onclick = () => {
+                document.getElementById("app").classList.toggle("collapsed");
+                document.getElementById("panel-toggle").textContent = document
+                    .getElementById("app")
+                    .classList.contains("collapsed")
+                    ? "«"
+                    : "»";
+            };
 
             window.onresize = () => {
                 camera.aspect = container.clientWidth / container.clientHeight;
@@ -607,22 +1194,24 @@
                 renderer.setSize(container.clientWidth, container.clientHeight);
             };
 
-            // Initial load
+            // INIT
+            updateBox();
+            initSim();
             setTimeout(() => {
-                document.getElementById('loading').style.opacity = '0';
-                setTimeout(() => document.getElementById('loading').remove(), 500);
+                document.getElementById("loading").style.opacity = "0";
+                setTimeout(
+                    () => document.getElementById("loading").remove(),
+                    500,
+                );
                 animate(0);
             }, 1000);
-
-            // Simple progress bar mock
-            let prog = 0;
-            const pBar = document.getElementById('load-progress');
-            const i = setInterval(() => {
-                prog += 20;
-                pBar.style.width = prog + '%';
-                if (prog >= 100) clearInterval(i);
-            }, 150);
-
+            let p = 0;
+            const pb = document.getElementById("load-progress");
+            const int = setInterval(() => {
+                p += 20;
+                pb.style.width = p + "%";
+                if (p >= 100) clearInterval(int);
+            }, 100);
         </script>
     </body>
 </html>
